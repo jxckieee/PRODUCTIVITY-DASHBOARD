@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Productivity Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #e0e0f0;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      margin-bottom: 2rem;
+      color: #a78bfa;
+      letter-spacing: 0.05em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1a1a2e;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid #2a2a4a;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+
+    .card h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7c7ca0;
+      margin-bottom: 1rem;
+    }
+
+    /* Quote */
+    #quote-text {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: #e0e0f0;
+      font-style: italic;
+    }
+
+    #quote-author {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: #a78bfa;
+      text-align: right;
+    }
+
+    #quote-refresh {
+      margin-top: 1rem;
+      background: none;
+      border: 1px solid #a78bfa;
+      color: #a78bfa;
+      padding: 0.4rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.2s;
+    }
+
+    #quote-refresh:hover { background: #a78bfa22; }
+
+    /* Weather */
+    .weather-setup { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .weather-setup input {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #2a2a4a;
+      background: #0f0f1a;
+      color: #e0e0f0;
+      font-size: 0.9rem;
+      min-width: 0;
+    }
+
+    .weather-setup button, #task-form button {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: none;
+      background: #a78bfa;
+      color: #0f0f1a;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: opacity 0.2s;
+    }
+
+    .weather-setup button:hover, #task-form button:hover { opacity: 0.85; }
+
+    #weather-display { margin-top: 1rem; }
+
+    .weather-main {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .weather-icon { font-size: 3rem; }
+
+    .weather-temp {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .weather-desc {
+      font-size: 0.9rem;
+      color: #a0a0c0;
+      text-transform: capitalize;
+      margin-top: 0.25rem;
+    }
+
+    .weather-meta {
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      color: #7c7ca0;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    #weather-error { color: #f87171; font-size: 0.85rem; margin-top: 0.5rem; }
+
+    /* Tasks */
+    #task-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    #task-input {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #2a2a4a;
+      background: #0f0f1a;
+      color: #e0e0f0;
+      font-size: 0.9rem;
+      min-width: 0;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid #2a2a4a;
+    }
+
+    .task-item:last-child { border-bottom: none; }
+
+    .task-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #a78bfa;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-label {
+      flex: 1;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    .task-label.done {
+      text-decoration: line-through;
+      color: #555570;
+    }
+
+    .task-delete {
+      background: none;
+      border: none;
+      color: #555570;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 0.25rem;
+      transition: color 0.2s;
+    }
+
+    .task-delete:hover { color: #f87171; }
+
+    /* Progress */
+    .progress-section { margin-top: 1.25rem; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #7c7ca0;
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-bar-bg {
+      background: #0f0f1a;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .bar-0 { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+    .bar-1 { background: linear-gradient(90deg, #34d399, #059669); }
+    .bar-2 { background: linear-gradient(90deg, #fbbf24, #d97706); }
+    .bar-3 { background: linear-gradient(90deg, #f472b6, #db2777); }
+    .bar-4 { background: linear-gradient(90deg, #60a5fa, #2563eb); }
+
+    #empty-tasks {
+      text-align: center;
+      color: #555570;
+      font-size: 0.9rem;
+      padding: 1rem 0;
+    }
+
+    .date-display {
+      text-align: center;
+      color: #555570;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Pomodoro */
+    .pomo-timer {
+      text-align: center;
+      margin: 0.5rem 0 1.25rem;
+    }
+
+    .pomo-display {
+      font-size: 3.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+      color: #f472b6;
+      transition: color 0.4s;
+    }
+
+    .pomo-display.break { color: #34d399; }
+
+    .pomo-label {
+      font-size: 0.8rem;
+      color: #7c7ca0;
+      margin-top: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .pomo-ring-bg {
+      stroke: #2a2a4a;
+    }
+
+    .pomo-ring-fill {
+      stroke: #f472b6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s linear, stroke 0.4s;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    .pomo-ring-fill.break { stroke: #34d399; }
+
+    .pomo-svg { display: block; margin: 0 auto 0.75rem; }
+
+    .pomo-controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .pomo-btn {
+      padding: 0.45rem 1.1rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .pomo-btn:hover { opacity: 0.85; }
+    .pomo-btn.start  { background: #f472b6; color: #0f0f1a; }
+    .pomo-btn.pause  { background: #fbbf24; color: #0f0f1a; }
+    .pomo-btn.reset  { background: #2a2a4a; color: #e0e0f0; }
+
+    .pomo-sessions {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #7c7ca0;
+      margin-top: 1rem;
+    }
+
+    .pomo-dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #2a2a4a;
+      margin: 0 3px;
+      transition: background 0.3s;
+    }
+
+    .pomo-dot.done { background: #f472b6; }
+
+    /* Cat Fact */
+    #cat-fact-text {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #e0e0f0;
+      min-height: 3rem;
+    }
+
+    #cat-fact-btn {
+      margin-top: 1rem;
+      background: none;
+      border: 1px solid #34d399;
+      color: #34d399;
+      padding: 0.4rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.2s;
+    }
+
+    #cat-fact-btn:hover { background: #34d39922; }
+
+    .notif-banner {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: #fbbf2422;
+      color: #fbbf24;
+      border: 1px solid #fbbf2444;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>✦ My Productivity Dashboard</h1>
+  <p class="date-display" id="date-display"></p>
+
+  <div class="grid">
+
+    <!-- Quote Card -->
+    <div class="card">
+      <h2>💡 Daily Motivation</h2>
+      <p id="quote-text">Loading quote...</p>
+      <p id="quote-author"></p>
+      <button id="quote-refresh" onclick="loadQuote()">New Quote</button>
+    </div>
+
+    <!-- Weather Card -->
+    <div class="card">
+      <h2>🌤 Weather</h2>
+      <div class="weather-setup">
+        <input id="city-input" type="text" placeholder="Enter city name..." />
+        <input id="api-key-input" type="text" placeholder="OpenWeatherMap API key" />
+        <button onclick="loadWeather()">Get Weather</button>
+      </div>
+      <div id="weather-error"></div>
+      <div id="weather-display"></div>
+    </div>
+
+    <!-- Pomodoro Card -->
+    <div class="card">
+      <h2>🍅 Pomodoro Timer</h2>
+      <div class="pomo-timer">
+        <svg class="pomo-svg" width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="pomo-ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="8"/>
+          <circle class="pomo-ring-fill" id="pomo-ring" cx="60" cy="60" r="52" fill="none" stroke-width="8"
+            stroke-dasharray="326.73" stroke-dashoffset="0"/>
+        </svg>
+        <div class="pomo-display" id="pomo-display">25:00</div>
+        <div class="pomo-label" id="pomo-label">Focus Session</div>
+      </div>
+      <div class="pomo-controls">
+        <button class="pomo-btn start" id="pomo-start" onclick="pomoStart()">Start</button>
+        <button class="pomo-btn pause" id="pomo-pause" onclick="pomoPause()" style="display:none">Pause</button>
+        <button class="pomo-btn reset" onclick="pomoReset()">Reset</button>
+      </div>
+      <div class="pomo-sessions" id="pomo-sessions"></div>
+      <div class="notif-banner" id="notif-banner">
+        🔔 Enable notifications to get alerted when sessions end.
+        <button onclick="requestNotifPermission()" style="margin-left:0.5rem;background:#fbbf24;border:none;border-radius:6px;padding:0.2rem 0.6rem;cursor:pointer;font-size:0.75rem;color:#0f0f1a;font-weight:600;">Allow</button>
+      </div>
+    </div>
+
+    <!-- Cat Fact Card -->
+    <div class="card">
+      <h2>🐱 Break Time Cat Fact</h2>
+      <p id="cat-fact-text">Hit the button for a fun cat fact during your break!</p>
+      <button id="cat-fact-btn" onclick="loadCatFact()">Get Cat Fact 🐾</button>
+    </div>
+
+    <!-- Task Tracker Card -->
+    <div class="card" style="grid-column: span 1;">
+      <h2>✅ Task Tracker</h2>
+      <form id="task-form" onsubmit="addTask(event)">
+        <input id="task-input" type="text" placeholder="Add a new task..." autocomplete="off" />
+        <button type="submit">Add</button>
+      </form>
+      <div id="task-list"><p id="empty-tasks">No tasks yet. Add one above.</p></div>
+      <div class="progress-section" id="progress-section" style="display:none">
+        <div class="progress-label">
+          <span>Overall Progress</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill bar-0" id="overall-bar" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- Date ---
+    const dateEl = document.getElementById('date-display');
+    dateEl.textContent = new Date().toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+
+    // --- Quote ---
+    const quotes = [
+      { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+      { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+      { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+      { text: "The way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+      { text: "You don't have to be great to start, but you have to start to be great.", author: "Zig Ziglar" },
+      { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+      { text: "Act as if what you do makes a difference. It does.", author: "William James" },
+      { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+      { text: "Hardships often prepare ordinary people for an extraordinary destiny.", author: "C.S. Lewis" },
+      { text: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein" },
+    ];
+
+    let lastQuoteIdx = -1;
+
+    function loadQuote() {
+      let idx;
+      do { idx = Math.floor(Math.random() * quotes.length); } while (idx === lastQuoteIdx);
+      lastQuoteIdx = idx;
+      const q = quotes[idx];
+      document.getElementById('quote-text').textContent = `"${q.text}"`;
+      document.getElementById('quote-author').textContent = `— ${q.author}`;
+    }
+
+    loadQuote();
+
+    // --- Weather ---
+    async function loadWeather() {
+      const city = document.getElementById('city-input').value.trim();
+      const apiKey = document.getElementById('api-key-input').value.trim();
+      const errEl = document.getElementById('weather-error');
+      const displayEl = document.getElementById('weather-display');
+
+      errEl.textContent = '';
+      displayEl.innerHTML = '';
+
+      if (!city) { errEl.textContent = 'Please enter a city name.'; return; }
+      if (!apiKey) { errEl.textContent = 'Please enter your OpenWeatherMap API key.'; return; }
+
+      try {
+        const res = await fetch(
+          `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`
+        );
+        if (!res.ok) {
+          const err = await res.json();
+          errEl.textContent = err.message || 'Failed to fetch weather.';
+          return;
+        }
+        const data = await res.json();
+        const icon = weatherIcon(data.weather[0].main);
+        displayEl.innerHTML = `
+          <div class="weather-main">
+            <span class="weather-icon">${icon}</span>
+            <div>
+              <div class="weather-temp">${Math.round(data.main.temp)}°C</div>
+              <div class="weather-desc">${data.weather[0].description}</div>
+            </div>
+          </div>
+          <div class="weather-meta">
+            <span>📍 ${data.name}, ${data.sys.country}</span>
+            <span>💧 Humidity: ${data.main.humidity}%</span>
+            <span>🌬 Wind: ${Math.round(data.wind.speed)} m/s</span>
+            <span>🌡 Feels like: ${Math.round(data.main.feels_like)}°C</span>
+          </div>
+        `;
+      } catch (e) {
+        errEl.textContent = 'Network error. Check your connection.';
+      }
+    }
+
+    function weatherIcon(main) {
+      const map = {
+        Clear: '☀️', Clouds: '☁️', Rain: '🌧️', Drizzle: '🌦️',
+        Thunderstorm: '⛈️', Snow: '❄️', Mist: '🌫️', Fog: '🌫️',
+        Haze: '🌫️', Smoke: '🌫️', Dust: '🌪️', Tornado: '🌪️'
+      };
+      return map[main] || '🌡️';
+    }
+
+    // --- Tasks ---
+    let tasks = JSON.parse(localStorage.getItem('dashboard-tasks') || '[]');
+
+    function saveTasks() {
+      localStorage.setItem('dashboard-tasks', JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      const progressSection = document.getElementById('progress-section');
+
+      if (tasks.length === 0) {
+        list.innerHTML = '<p id="empty-tasks">No tasks yet. Add one above.</p>';
+        progressSection.style.display = 'none';
+        return;
+      }
+
+      progressSection.style.display = 'block';
+      list.innerHTML = tasks.map((t, i) => `
+        <div class="task-item">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})" aria-label="Mark task done" />
+          <span class="task-label ${t.done ? 'done' : ''}">${escapeHtml(t.text)}</span>
+          <button class="task-delete" onclick="deleteTask(${i})" aria-label="Delete task">✕</button>
+        </div>
+      `).join('');
+
+      const done = tasks.filter(t => t.done).length;
+      const pct = Math.round((done / tasks.length) * 100);
+      document.getElementById('progress-pct').textContent = `${done}/${tasks.length} (${pct}%)`;
+      document.getElementById('overall-bar').style.width = pct + '%';
+
+      // Pick bar color based on progress
+      const barEl = document.getElementById('overall-bar');
+      barEl.className = 'progress-bar-fill ' + (pct === 100 ? 'bar-1' : pct >= 50 ? 'bar-2' : 'bar-0');
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('task-input');
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.push({ text, done: false });
+      saveTasks();
+      renderTasks();
+      input.value = '';
+    }
+
+    function toggleTask(i) {
+      tasks[i].done = !tasks[i].done;
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(i) {
+      tasks.splice(i, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    renderTasks();
+
+    // --- Pomodoro ---
+    const POMO_WORK = 25 * 60;
+    const POMO_BREAK = 5 * 60;
+    const CIRCUMFERENCE = 2 * Math.PI * 52; // 326.73
+
+    let pomoState = { running: false, isBreak: false, remaining: POMO_WORK, sessions: 0, interval: null };
+
+    function pomoTick() {
+      if (pomoState.remaining <= 0) {
+        clearInterval(pomoState.interval);
+        pomoState.running = false;
+        pomoSessionEnd();
+        return;
+      }
+      pomoState.remaining--;
+      pomoRender();
+    }
+
+    function pomoStart() {
+      if (pomoState.running) return;
+      // Request notification permission on first start
+      if (Notification.permission === 'default') showNotifBanner();
+      pomoState.running = true;
+      pomoState.interval = setInterval(pomoTick, 1000);
+      document.getElementById('pomo-start').style.display = 'none';
+      document.getElementById('pomo-pause').style.display = '';
+    }
+
+    function pomoPause() {
+      clearInterval(pomoState.interval);
+      pomoState.running = false;
+      document.getElementById('pomo-start').style.display = '';
+      document.getElementById('pomo-pause').style.display = 'none';
+    }
+
+    function pomoReset() {
+      clearInterval(pomoState.interval);
+      pomoState.running = false;
+      pomoState.isBreak = false;
+      pomoState.remaining = POMO_WORK;
+      document.getElementById('pomo-start').style.display = '';
+      document.getElementById('pomo-pause').style.display = 'none';
+      pomoRender();
+    }
+
+    function pomoSessionEnd() {
+      document.getElementById('pomo-start').style.display = '';
+      document.getElementById('pomo-pause').style.display = 'none';
+
+      if (!pomoState.isBreak) {
+        pomoState.sessions++;
+        sendNotification('🍅 Focus session done!', 'Time for a 5-minute break. Grab a cat fact!');
+        loadCatFact();
+        pomoState.isBreak = true;
+        pomoState.remaining = POMO_BREAK;
+      } else {
+        sendNotification('✅ Break over!', 'Ready for another focus session?');
+        pomoState.isBreak = false;
+        pomoState.remaining = POMO_WORK;
+      }
+      pomoRender();
+    }
+
+    function pomoRender() {
+      const total = pomoState.isBreak ? POMO_BREAK : POMO_WORK;
+      const mins = String(Math.floor(pomoState.remaining / 60)).padStart(2, '0');
+      const secs = String(pomoState.remaining % 60).padStart(2, '0');
+      const progress = pomoState.remaining / total;
+      const offset = CIRCUMFERENCE * progress;
+
+      const display = document.getElementById('pomo-display');
+      const ring = document.getElementById('pomo-ring');
+      const label = document.getElementById('pomo-label');
+
+      display.textContent = `${mins}:${secs}`;
+      display.className = 'pomo-display' + (pomoState.isBreak ? ' break' : '');
+      ring.style.strokeDashoffset = offset;
+      ring.className = 'pomo-ring-fill' + (pomoState.isBreak ? ' break' : '');
+      label.textContent = pomoState.isBreak ? 'Break Time 🌿' : 'Focus Session';
+
+      // Session dots (max 4 per cycle)
+      const dots = Array.from({ length: 4 }, (_, i) =>
+        `<span class="pomo-dot ${i < (pomoState.sessions % 4) ? 'done' : ''}"></span>`
+      ).join('');
+      document.getElementById('pomo-sessions').innerHTML = `Sessions: ${dots}`;
+    }
+
+    pomoRender();
+
+    // --- Notifications ---
+    function showNotifBanner() {
+      document.getElementById('notif-banner').style.display = 'block';
+    }
+
+    function requestNotifPermission() {
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') document.getElementById('notif-banner').style.display = 'none';
+      });
+    }
+
+    function sendNotification(title, body) {
+      if (Notification.permission === 'granted') {
+        new Notification(title, { body, icon: 'https://fav.farm/🍅' });
+      }
+    }
+
+    // Check on load — hide banner if already granted
+    if (Notification.permission === 'granted') {
+      document.getElementById('notif-banner').style.display = 'none';
+    } else if (Notification.permission === 'default') {
+      // Show banner passively (don't auto-prompt)
+      document.getElementById('notif-banner').style.display = 'block';
+    }
+
+    // --- Cat Fact ---
+    async function loadCatFact() {
+      const el = document.getElementById('cat-fact-text');
+      el.textContent = 'Fetching a cat fact...';
+      try {
+        const res = await fetch('https://catfact.ninja/fact');
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        el.textContent = '🐾 ' + data.fact;
+      } catch {
+        el.textContent = 'Cats are mysterious creatures — even the internet can\'t reach them right now.';
+      }
+    }
+  </script>
+</body>
+</html>
